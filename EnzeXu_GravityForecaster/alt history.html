@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gravity Forecaster · EnzeXu</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{color-scheme:dark;--ink:#e7f1f3;--muted:#9bb2be;--line:#304853;--mint:#b4edcf}*{box-sizing:border-box}body{margin:0;background:#0e202a;color:var(--ink);font:14px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,select{background:#203b49;color:var(--ink);border:1px solid #44616f;border-radius:8px;padding:8px 12px;cursor:pointer}button:hover{background:#355563}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}header{height:80px;padding:15px 26px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0;font-weight:600}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--mint)}.badge{border:1px solid #4d7263;color:var(--mint);border-radius:20px;padding:5px 12px;font-size:11px}.layout{display:grid;grid-template-columns:300px 1fr;height:calc(100dvh - 80px);min-height:640px}aside{padding:25px;border-right:1px solid var(--line);overflow:auto}h2{font-size:25px;font-weight:450;line-height:1.2;margin:8px 0 12px}p,.muted{color:var(--muted);font-size:12px}p{margin:8px 0 20px}.section{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}.field{display:flex;align-items:center;justify-content:space-between;margin:15px 0;font-size:12px}.field small{display:block;color:var(--muted);margin-left:18px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}input{accent-color:var(--mint)}select{font-size:12px;max-width:145px}.readout{font-size:40px;font-weight:300;color:var(--mint)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.card{padding:8px 5px;background:#1a3442;border:1px solid var(--line);border-radius:8px;font-size:10px}.card b{display:block;font-size:12px;margin:6px 0}.notice{background:#19323f;padding:12px;border-radius:8px;font-size:11px;color:#b8cbd3}main{display:flex;flex-direction:column;min-width:0}.heading{padding:22px 26px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.heading h2{margin:4px 0}.timeline{display:flex;align-items:center;gap:15px;padding:0 26px 20px}.track{flex:1}#hour{width:100%;cursor:pointer}.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}#play{background:var(--mint);color:#16362b;min-width:88px}.map-wrap{flex:1;position:relative;min-height:320px}#map{height:100%;background:#102630}.radar{position:absolute;z-index:500;top:15px;left:15px;background:#102630ed;border:1px solid #43616f;border-radius:8px;padding:10px 14px;font-size:10px;letter-spacing:.08em;pointer-events:none}.radar span{color:var(--mint)}.zone-label{background:transparent;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap;text-align:center;font:600 10px system-ui;letter-spacing:.07em;pointer-events:none}footer{padding:10px 25px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:12px}.leaflet-tooltip{background:#193440;color:#fff;border-color:#587482}button:disabled{opacity:.5}@media(max-width:850px){.layout{grid-template-columns:245px 1fr}aside{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.timeline{padding:0 14px 18px}}@media(max-width:620px){header{padding:15px}.badge{display:none}.layout{display:flex;flex-direction:column;height:auto;min-height:0}aside{order:2}main{height:650px}.heading{padding:18px}.heading h2{font-size:21px}.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header><div><div class="eyebrow">Drifting / Lagrange Group</div><h1>Gravity Forecaster</h1></div><span class="badge">Fictional forecast · Prototype 01</span></header>
+<div class="layout"><aside><div class="eyebrow">The gravity outlook</div><h2>A world in flux.</h2><p>Follow drifting gravity fronts across the world. Explore the next three days or press play to watch them evolve.</p>
+<label class="field">Forecast pattern<select id="pattern"><option value="1">Trade currents</option><option value="1.8">Restless skies</option><option value="0.4">Quiet drift</option></select></label>
+<div class="section"><div class="eyebrow">Map layers</div><div id="layers"></div><div style="height:9px;border-radius:4px;background:linear-gradient(90deg,transparent,#e9ba68,#5dcabc,#b3a0f4)"></div><div class="ticks"><span>1.00 g</span><span>0.30 g</span><span>0.00 g</span></div><p>Radar colors and point readings use the same continuous gravity field, including the faint fringes between zones.</p></div>
+<div class="section"><div class="eyebrow">Point forecast</div><div id="location" class="muted">Central Europe · 50° N, 10° E</div><div id="gravity" class="readout"></div><div id="condition"></div><p>Click the map to inspect a location. Readings follow the visible overlay; hidden layers are excluded. Where fronts overlap, the strongest reduction wins.</p><div id="cards" class="cards"></div></div>
+<div class="section notice">World rules are still open. Gravity values and movement patterns are illustrative placeholders, with no connection to real forecasts.</div></aside>
+<main><div class="heading"><div><div class="eyebrow">72-hour gravity forecast</div><h2 id="valid"></h2><div class="muted" id="lead"></div></div><button id="reset">Reset view</button></div>
+<div class="timeline"><button id="play" aria-label="Play forecast">▶ Play</button><div class="track"><label for="hour" class="eyebrow">Forecast hour</label><input id="hour" type="range" min="0" max="72" step="0.01" value="0"><div class="ticks"><span>Now</span><span>+24 h</span><span>+48 h</span><span>+72 h</span></div></div><label class="muted">Speed <select id="speed" aria-label="Playback speed"><option value="2">1×</option><option value="6" selected>3×</option><option value="12">6×</option></select></label></div>
+<div class="map-wrap"><div id="map" aria-label="World map with gravity zones"></div><div class="radar">GRAVITY RADAR <span>● &nbsp; <span id="radarTime"></span></span></div></div><footer><span id="status" role="status">Loading world boundaries…</span><span>Synthetic model / no live data</span></footer></main></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const types=[{name:'Gravity zone',short:'GRAVITY',g:.75,color:'#e9ba68'},{name:'Low gravity zone',short:'LOW GRAVITY',g:.30,color:'#5dcabc'},{name:'Zero gravity zone',short:'ZERO GRAVITY',g:0,color:'#b3a0f4'}];
+// Placeholder model: longitude, latitude, radii, zone type, drift, deformation seed.
+const fronts=[[-30,35,27,13,0,.60,1],[52,20,30,17,1,.48,2],[103,38,19,10,2,.75,3],[-110,20,24,16,1,.65,4],[-60,-30,29,12,2,.48,5],[25,-35,32,14,0,.72,6],[135,-28,28,12,1,.55,7],[-150,55,26,10,0,.55,8]];
+const visible=[true,true,true];let map,overlay,marker,selected={lat:50,lng:10},playing=false,lastFrame=0;
+const wrap=x=>((x+180)%360+360)%360-180;
+function shape(f,h){const [x,y,rx,ry,type,v,seed]=f,t=h*+$('pattern').value;return {x:wrap(x+t*v),y:y+Math.sin(t/20+seed)*4,rx:rx*(1+.12*Math.sin(t/15+seed)),ry:ry*(1+.18*Math.cos(t/18+seed)),angle:.2*Math.sin(t/25+seed),type,seed,phase:t/18};}
+function radius(s,a){return 1+.09*Math.sin(3*a+s.seed+s.phase)+.06*Math.cos(5*a-s.phase);}
+function polygon(s,offset){const pts=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,r=radius(s,a),x=s.rx*Math.cos(a)*r,y=s.ry*Math.sin(a)*r;pts.push([s.y+x*Math.sin(s.angle)+y*Math.cos(s.angle),s.x+offset+x*Math.cos(s.angle)-y*Math.sin(s.angle)]);}return pts;}
+function contains(s,p){const dx=wrap(p.lng-s.x),dy=p.lat-s.y,x=dx*Math.cos(s.angle)+dy*Math.sin(s.angle),y=-dx*Math.sin(s.angle)+dy*Math.cos(s.angle),a=Math.atan2(y/s.ry,x/s.rx);return Math.hypot(x/s.rx,y/s.ry)<=radius(s,a);}
+function forecast(p,h){let type=-1;for(const f of fronts){const s=shape(f,h);if(contains(s,p))type=Math.max(type,s.type);}return type;}
+function timeLabel(h){const total=Math.round(h*60);return `Day ${Math.floor(total/1440)+1} · ${String(Math.floor(total/60)%24).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;}
+function updatePoint(){
+  const h=+$('hour').value,reading=pointReading(selected,h);
+  $('gravity').textContent=reading.gravity.toFixed(2)+' g';$('gravity').style.color=reading.color;$('condition').textContent=reading.condition;
+  $('cards').replaceChildren();
+  for(const delta of [0,6,12,24]){
+    const at=h+delta,el=document.createElement('div');el.className='card';el.textContent=delta?`+${delta}h`:'Selected';const b=document.createElement('b');
+    if(at>72){b.textContent='—';el.append(b,'Outside range');}
+    else{const future=pointReading(selected,at);b.textContent=future.gravity.toFixed(2)+' g';el.append(b,future.condition);}
+    $('cards').append(el);
+  }
+}
+// A geographic radar field: coherent noise creates ragged rain-band-like cells.
+// Sampling in world coordinates keeps the pattern anchored during pan and zoom.
+function noise(x,y,seed){
+  const hash=(a,b)=>{const n=Math.sin(a*127.1+b*311.7+seed*74.7)*43758.5453;return n-Math.floor(n);};
+  const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  return (hash(ix,iy)*(1-u)+hash(ix+1,iy)*u)*(1-v)+(hash(ix,iy+1)*(1-u)+hash(ix+1,iy+1)*u)*v;
+}
+function radarStrength(s,lat,lng){
+  const dx=wrap(lng-s.x),dy=lat-s.y;
+  if(Math.abs(dx)>s.rx*1.6||Math.abs(dy)>s.ry*1.7)return 0;
+  const x=(dx*Math.cos(s.angle)+dy*Math.sin(s.angle))/s.rx,y=(-dx*Math.sin(s.angle)+dy*Math.cos(s.angle))/s.ry;
+  const broad=noise(x*2.7+s.phase*.18,y*3.4,s.seed),fine=noise(x*9,y*11-s.phase*.12,s.seed+17);
+  const band=Math.sin(y*9+x*3+broad*5+s.phase*.35)*.5+.5;
+  const envelope=Math.max(0,1-Math.hypot(x,y)+.48*(broad-.4));
+  const density=envelope*1.65+(broad-.5)*.42+(fine-.5)*.28+(band-.5)*.25;
+  return Math.max(0,Math.min(1,density))*(1-types[s.type].g);
+}
+function radarValue(shapes,lat,lng){
+  let value=0;for(const s of shapes)value=Math.max(value,radarStrength(s,lat,lng));
+  return value<.035?0:value;
+}
+function radarColor(value){
+  const stops=[[0,[233,186,104]],[.25,[233,186,104]],[.7,[93,202,188]],[1,[179,160,244]]];
+  let k=1;while(k<stops.length-1&&value>stops[k][0])k++;
+  const a=stops[k-1],b=stops[k],mix=Math.max(0,Math.min(1,(value-a[0])/(b[0]-a[0])));
+  return a[1].map((c,i)=>Math.round(c+(b[1][i]-c)*mix));
+}
+function pointReading(point,hour){
+  const shapes=fronts.filter(f=>visible[f[4]]).map(f=>shape(f,hour));
+  let value;
+  if(map){
+    // Sample the same four radar cells and interpolation used by the canvas.
+    const size=map.getSize(),w=Math.ceil(size.x/4),h=Math.ceil(size.y/4),p=map.latLngToContainerPoint([point.lat,point.lng+360*Math.round((map.getCenter().lng-point.lng)/360)]);
+    const x=p.x/size.x*w-.5,y=p.y/size.y*h-.5,ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+    const sample=(cx,cy)=>{const ll=map.containerPointToLatLng([(Math.max(0,Math.min(w-1,cx))+.5)*size.x/w,(Math.max(0,Math.min(h-1,cy))+.5)*size.y/h]);return radarValue(shapes,ll.lat,ll.lng);};
+    if(p.x>=0&&p.x<=size.x&&p.y>=0&&p.y<=size.y)value=(sample(ix,iy)*(1-fx)+sample(ix+1,iy)*fx)*(1-fy)+(sample(ix,iy+1)*(1-fx)+sample(ix+1,iy+1)*fx)*fy;
+  }
+  if(value===undefined)value=radarValue(shapes,point.lat,point.lng);
+  return {gravity:1-value,value,color:value===0?'#b4edcf':`rgb(${radarColor(value).join(',')})`,condition:value===0?'Ambient gravity':value<.25?'Gravity fringe':value<.7?'Reduced gravity':value<.98?'Very low gravity':'Near-zero gravity'};
+}
+let radarCanvas,radarBuffer;
+function drawRadar(){
+  if(!map)return;
+  if(!radarCanvas){radarCanvas=document.createElement('canvas');radarCanvas.style.cssText='position:absolute;pointer-events:none;';map.getPane('gravity').append(radarCanvas);radarBuffer=document.createElement('canvas');map.on('move zoom resize',()=>{drawRadar();updatePoint();});}
+  const size=map.getSize(),step=4,w=Math.ceil(size.x/step),h=Math.ceil(size.y/step);
+  radarCanvas.width=size.x;radarCanvas.height=size.y;radarBuffer.width=w;radarBuffer.height=h;
+  L.DomUtil.setPosition(radarCanvas,map.containerPointToLayerPoint([0,0]));
+  const ctx=radarBuffer.getContext('2d'),pixels=ctx.createImageData(w,h),hour=+$('hour').value;
+  const shapes=fronts.filter(f=>visible[f[4]]).map(f=>shape(f,hour));
+  const longitudes=Array.from({length:w},(_,x)=>map.containerPointToLatLng([(x+.5)*size.x/w,0]).lng);
+  const latitudes=Array.from({length:h},(_,y)=>map.containerPointToLatLng([0,(y+.5)*size.y/h]).lat);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const value=radarValue(shapes,latitudes[y],longitudes[x]);if(value===0)continue;
+    const color=radarColor(value),i=(y*w+x)*4;
+    for(let c=0;c<3;c++)pixels.data[i+c]=color[c];
+    pixels.data[i+3]=Math.min(215,Math.max(0,(value-.035)*650));
+  }
+  ctx.putImageData(pixels,0,0);const output=radarCanvas.getContext('2d');output.imageSmoothingEnabled=true;output.drawImage(radarBuffer,0,0,size.x,size.y);
+}
+function render(){const h=+$('hour').value;$('valid').textContent=timeLabel(h);$('lead').textContent=`${h===0?'Forecast origin':'Valid forecast'} · T+${h.toFixed(1)}h`;$('radarTime').textContent=`T+${h.toFixed(1)}h`;$('hour').setAttribute('aria-valuetext',timeLabel(h));drawRadar();updatePoint();}
+function pause(){playing=false;$('play').textContent='▶ Play';$('play').setAttribute('aria-label','Play forecast');}
+function tick(now){if(!playing)return;const dt=Math.min((now-lastFrame)/1000,.1);lastFrame=now;const next=+$('hour').value+dt*+$('speed').value;$('hour').value=Math.min(72,next);render();if(next>=72)pause();else requestAnimationFrame(tick);}
+types.forEach((type,i)=>{const label=document.createElement('label');label.className='field';label.innerHTML=`<span><span class="dot" style="background:${type.color}"></span>${type.name}<small>${type.g.toFixed(2)} g</small></span><input type="checkbox" checked aria-label="Show ${type.name}">`;label.querySelector('input').onchange=e=>{visible[i]=e.target.checked;render();};$('layers').append(label);});
+$('hour').oninput=()=>{pause();render();};$('pattern').onchange=render;$('play').onclick=()=>{if(playing){pause();return;}if(+$('hour').value>=72)$('hour').value=0;playing=true;lastFrame=performance.now();$('play').textContent='Ⅱ Pause';$('play').setAttribute('aria-label','Pause forecast');requestAnimationFrame(tick);};$('reset').onclick=()=>{if(map)map.setView([24,8],2);};
+async function loadBoundaries(){try{const response=await fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson');if(!response.ok)throw Error();const data=await response.json();L.geoJSON(data,{style:{color:'#607b85',weight:.65,fillColor:'#294550',fillOpacity:1},onEachFeature:(f,l)=>l.bindTooltip(f.properties.name||f.properties.ADMIN||'Land')}).addTo(map);$('status').textContent='World boundaries ready · Click the map for a point forecast';}catch{$('status').replaceChildren('Boundaries unavailable. Gravity fronts remain interactive. ');const b=document.createElement('button');b.textContent='Retry map';b.onclick=()=>{$('status').textContent='Loading world boundaries…';loadBoundaries();};$('status').append(b);}}
+if(window.L){map=L.map('map',{minZoom:2,maxZoom:7,worldCopyJump:true}).setView([24,8],2);map.createPane('gravity');map.getPane('gravity').style.zIndex=450;map.getPane('gravity').style.pointerEvents='none';overlay=L.layerGroup().addTo(map);marker=L.circleMarker([50,10],{pane:'tooltipPane',radius:5,color:'#fff',weight:2,fillColor:'#122c38',fillOpacity:1,interactive:false}).addTo(map);map.on('click',e=>{selected={lat:e.latlng.lat,lng:wrap(e.latlng.lng)};marker.setLatLng(e.latlng);$('location').textContent=`${Math.abs(selected.lat).toFixed(1)}° ${selected.lat<0?'S':'N'}, ${Math.abs(selected.lng).toFixed(1)}° ${selected.lng<0?'W':'E'}`;updatePoint();});map.attributionControl.addAttribution('Country boundaries: geo-countries / Natural Earth');loadBoundaries();}else{$('status').textContent='Map library unavailable. Connect to the internet and reload.';$('reset').disabled=true;}
+render();
+</script></body></html>

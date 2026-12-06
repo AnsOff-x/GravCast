@@ -1,0 +1,7 @@
+﻿{ "unitLevel": true,
+  "_readme": "Edit this file while the connector runs - it is re-read on every request. Precedence: request from the page > this file > environment variable > built-in default. Add \"unitLevel\": true to default to province territory, or \"reasoningEffort\": \"low|high|max\" to enable thinking (the token budget follows automatically).",
+  "reasoningEffort": "none",
+  "maxTokens": 0,
+  "tokenBudget": 0
+}
+
